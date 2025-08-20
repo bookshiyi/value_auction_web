@@ -21,7 +21,9 @@ function next() {
 <template>
   <div class="stage" v-if="store.currentItem">
     <div class="name">{{ store.currentItem.name }}</div>
-    <div class="price">起拍价：{{ store.currentItem.startPrice }}</div>
+    <div class="price">
+      起拍价：{{ store.settings.currency }} {{ store.currentItem.startPrice }}
+    </div>
     <button class="next" @click="next">下一页</button>
   </div>
 </template>

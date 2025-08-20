@@ -45,13 +45,15 @@ function goHome() {
       <div v-for="p in participants" :key="p.id" class="card">
         <div class="header">
           <div class="name">{{ p.name }}</div>
-          <div class="spent">总花费：🪙 {{ p.spent || 0 }}</div>
+          <div class="spent">总花费：{{ store.settings.currency }} {{ p.spent || 0 }}</div>
         </div>
         <div class="won" v-if="(recordsByUser[p.id] || []).length">
           <span>拍到：</span>
           <ul>
             <li v-for="rec in recordsByUser[p.id]" :key="rec.itemId">
-              {{ store.items.find((i) => i.id === rec.itemId)?.name || rec.itemId }}：🪙
+              {{ store.items.find((i) => i.id === rec.itemId)?.name || rec.itemId }}：{{
+                store.settings.currency
+              }}
               {{ rec.amount }}
             </li>
           </ul>

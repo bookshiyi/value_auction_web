@@ -62,7 +62,7 @@ function goHome() {
           <li v-for="(r, idx) in bidsByUser[p.id] || []" :key="idx">
             <span class="item">{{ r.itemName }}</span>
             <span v-if="r.noBid" class="meta">未出价</span>
-            <span v-else class="meta">最终出价 🪙 {{ r.amount }}</span>
+            <span v-else class="meta">最终出价 {{ store.settings.currency }} {{ r.amount }}</span>
             <span class="result" :class="{ won: r.won }">{{ r.won ? '拍下' : '未成交' }}</span>
           </li>
         </ul>

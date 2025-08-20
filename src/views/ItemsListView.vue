@@ -28,7 +28,7 @@ function goHome() {
     <div class="grid">
       <div class="card" v-for="i in items" :key="i.id">
         <div class="name">{{ i.name }}</div>
-        <div class="price">起拍：🪙 x {{ i.startPrice }}</div>
+        <div class="price">起拍：{{ i.startPrice }} {{ store.settings.currency }}</div>
       </div>
     </div>
     <button class="next" @click="next">下一页</button>

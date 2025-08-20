@@ -42,7 +42,7 @@ function goHome() {
 function getItemResult(itemId) {
   const soldRecord = store.results.soldRecords.find((r) => r.itemId === itemId)
   if (soldRecord) {
-    return `🪙 ${soldRecord.amount}`
+    return `${store.settings.currency} ${soldRecord.amount}`
   } else if (store.results.unsoldItemIds.includes(itemId)) {
     return '流拍'
   } else {
@@ -56,7 +56,9 @@ function getItemResult(itemId) {
     <!-- 拍品名称区域 - 在上方居中 -->
     <div class="item-name-section">
       <div class="item-name">{{ store.currentItem.name }}</div>
-      <div class="start-price">起拍：🪙 x {{ store.currentItem.startPrice }}</div>
+      <div class="start-price">
+        起拍：{{ store.currentItem.startPrice }} {{ store.settings.currency }}
+      </div>
     </div>
 
     <!-- 竞拍者信息区域 - 与进度条底端对齐 -->
@@ -74,15 +76,17 @@ function getItemResult(itemId) {
             ></div>
             <div class="bid">{{ store.flow.currentBids[p.id] || 0 }}</div>
           </div>
+          <button class="inc" @click="inc(p.id)" :disabled="store.remainingBudget(p.id) <= 0">
+            +{{ store.settings.increment }} {{ store.settings.currency }}
+          </button>
           <div class="avatar">
             <img v-if="p.avatar" :src="p.avatar" alt="avatar" />
             <div v-else class="placeholder">{{ p.name?.slice(0, 1) || '🧑' }}</div>
           </div>
           <div class="name">{{ p.name }}</div>
-          <div class="remain">可用：{{ store.remainingBudget(p.id) }}</div>
-          <button class="inc" @click="inc(p.id)" :disabled="store.remainingBudget(p.id) <= 0">
-            +{{ store.settings.increment }}
-          </button>
+          <div class="remain">
+            可用：{{ store.remainingBudget(p.id) }} {{ store.settings.currency }}
+          </div>
         </div>
       </div>
 

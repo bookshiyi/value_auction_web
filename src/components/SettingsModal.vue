@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useAuctionStore } from '@/stores/auction'
+import draggable from 'vuedraggable'
 
 const emit = defineEmits(['close'])
 const store = useAuctionStore()
@@ -15,6 +16,10 @@ const budget = computed({
   get: () => store.settings.budget,
   set: (v) => store.setBudget(v),
 })
+const currency = computed({
+  get: () => store.settings.currency,
+  set: (v) => store.setCurrency(v),
+})
 
 function addItem() {
   store.addItem()
@@ -28,6 +33,16 @@ function addParticipant() {
 function removeParticipant(id) {
   store.removeParticipant(id)
 }
+
+function onItemDragEnd(evt) {
+  // 拖拽结束后，store中的items已经自动更新
+  console.log('拍品顺序已更新')
+}
+
+function onParticipantDragEnd(evt) {
+  // 拖拽结束后，store中的participants已经自动更新
+  console.log('竞拍者顺序已更新')
+}
 </script>
 
 <template>
@@ -38,25 +53,52 @@ function removeParticipant(id) {
         <button class="close" @click="emit('close')">✖</button>
       </div>
       <div class="section">
-        <h3>1. 拍品</h3>
+        <h3>1. 拍品 <span class="drag-hint">拖拽调整顺序</span></h3>
         <div class="rows">
-          <div v-for="item in items" :key="item.id" class="row">
-            <input v-model="item.name" placeholder="词条" />
-            <input v-model.number="item.startPrice" type="number" min="0" placeholder="起拍价" />
-            <button class="danger" @click="removeItem(item.id)">删除</button>
-          </div>
-          <button class="secondary" @click="addItem">+ 添加一行</button>
+          <draggable
+            v-model="items"
+            item-key="id"
+            handle=".drag-handle"
+            @end="onItemDragEnd"
+            class="draggable-list"
+          >
+            <template #item="{ element: item, index }">
+              <div class="row">
+                <div class="drag-handle">⋮⋮</div>
+                <input v-model="item.name" placeholder="词条" />
+                <input
+                  v-model.number="item.startPrice"
+                  type="number"
+                  min="0"
+                  placeholder="起拍价"
+                />
+                <button class="danger" @click="removeItem(item.id)">删除</button>
+              </div>
+            </template>
+          </draggable>
+          <button class="secondary" @click="addItem">➕ 添加拍品</button>
         </div>
       </div>
       <div class="section">
-        <h3>2. 竞拍者</h3>
+        <h3>2. 竞拍者 <span class="drag-hint">拖拽调整顺序</span></h3>
         <div class="rows">
-          <div v-for="p in participants" :key="p.id" class="row row--participants">
-            <input v-model="p.name" placeholder="名字" />
-            <input v-model="p.avatar" placeholder="头像URL（可空）" />
-            <button class="danger" @click="removeParticipant(p.id)">删除</button>
-          </div>
-          <button class="secondary" @click="addParticipant">+ 添加一行</button>
+          <draggable
+            v-model="participants"
+            item-key="id"
+            handle=".drag-handle"
+            @end="onParticipantDragEnd"
+            class="draggable-list"
+          >
+            <template #item="{ element: p, index }">
+              <div class="row row--participants">
+                <div class="drag-handle">⋮⋮</div>
+                <input v-model="p.name" placeholder="名字" />
+                <input v-model="p.avatar" placeholder="头像URL（可空）" />
+                <button class="danger" @click="removeParticipant(p.id)">删除</button>
+              </div>
+            </template>
+          </draggable>
+          <button class="secondary" @click="addParticipant">➕ 添加竞拍者</button>
         </div>
       </div>
       <div class="section">
@@ -68,6 +110,14 @@ function removeParticipant(id) {
         <div class="row">
           <label>每人总额度：</label>
           <input v-model.number="budget" type="number" min="0" />
+        </div>
+        <div class="row">
+          <label>货币单位：</label>
+          <input
+            :value="store.settings.currency"
+            @input="store.setCurrency($event.target.value)"
+            placeholder="输入文字或emoji，如：🪙、💰、💎"
+          />
         </div>
       </div>
       <div class="footer">
@@ -122,12 +172,13 @@ function removeParticipant(id) {
 }
 .row {
   display: grid;
-  grid-template-columns: 2fr 2fr 1fr auto;
+  grid-template-columns: auto 2fr 2fr 1fr auto;
   gap: 8px;
 }
 .row.row--participants {
-  grid-template-columns: 2fr 2fr auto;
+  grid-template-columns: auto 2fr 2fr auto;
 }
+
 .row input {
   padding: 8px 10px;
   background: var(--color-background-soft);
@@ -151,6 +202,36 @@ function removeParticipant(id) {
   border-radius: 8px;
   color: #fff;
   cursor: pointer;
+}
+
+.drag-handle {
+  cursor: grab;
+  color: var(--color-text);
+  opacity: 0.6;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  user-select: none;
+}
+
+.drag-handle:active {
+  cursor: grabbing;
+}
+
+.drag-hint {
+  font-size: 12px;
+  color: var(--color-text);
+  opacity: 0.6;
+  font-weight: normal;
+  margin-left: 8px;
+}
+
+.draggable-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 .primary {
   padding: 10px 14px;

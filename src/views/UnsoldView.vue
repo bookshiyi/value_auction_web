@@ -25,7 +25,7 @@ function backHome() {
     <h1>流拍词条</h1>
     <div class="list">
       <div v-for="i in unsoldItems" :key="i.id" class="item">
-        {{ i.name }}（起拍价 🪙 {{ i.startPrice }}）
+        {{ i.name }}（起拍价 {{ store.settings.currency }} {{ i.startPrice }}）
       </div>
       <div v-if="!unsoldItems.length" class="empty">无流拍词条</div>
     </div>

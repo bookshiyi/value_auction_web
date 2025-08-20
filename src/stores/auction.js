@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import { defaultGameConfig } from '@/config/defaultGameConfig'
 
 function generateId(prefix = 'id') {
   return `${prefix}_${Math.random().toString(36).slice(2, 8)}_${Date.now().toString(36)}`
@@ -8,7 +9,7 @@ export const useAuctionStore = defineStore('auction', {
   state: () => ({
     items: [], // { id, name, startPrice }
     participants: [], // { id, name, avatar, budget, spent, wonItemIds: [] }
-    settings: { increment: 10, budget: 1000 },
+    settings: { increment: 10, budget: 1000, currency: '🪙' },
     ui: { showSettings: false },
     flow: {
       currentStep: 'welcome', // 'welcome' | 'itemDisplay' | 'rules' | 'auction' | 'summary' | 'unsold'
@@ -52,9 +53,20 @@ export const useAuctionStore = defineStore('auction', {
       try {
         const raw = localStorage.getItem('auction_store_v1')
         if (raw) {
+          // 如果有本地缓存，使用缓存数据
           this.$patch(JSON.parse(raw))
+        } else {
+          // 如果没有本地缓存，使用默认配置（第一次访问）
+          this.items = [...defaultGameConfig.items]
+          this.participants = [...defaultGameConfig.participants]
+          this.settings = { ...defaultGameConfig.settings }
         }
-      } catch (_) {}
+      } catch (_) {
+        // 如果解析缓存失败，使用默认配置
+        this.items = [...defaultGameConfig.items]
+        this.participants = [...defaultGameConfig.participants]
+        this.settings = { ...defaultGameConfig.settings }
+      }
       this.$subscribe((_, state) => {
         try {
           localStorage.setItem('auction_store_v1', JSON.stringify(state))
@@ -81,6 +93,19 @@ export const useAuctionStore = defineStore('auction', {
     removeParticipant(id) {
       this.participants = this.participants.filter((x) => x.id !== id)
     },
+    // 拖拽排序方法
+    reorderItems(fromIndex, toIndex) {
+      const items = [...this.items]
+      const [removed] = items.splice(fromIndex, 1)
+      items.splice(toIndex, 0, removed)
+      this.items = items
+    },
+    reorderParticipants(fromIndex, toIndex) {
+      const participants = [...this.participants]
+      const [removed] = participants.splice(fromIndex, 1)
+      participants.splice(toIndex, 0, removed)
+      this.participants = participants
+    },
     setIncrement(value) {
       const v = Number(value) || 0
       this.settings.increment = v > 0 ? v : 1
@@ -89,9 +114,13 @@ export const useAuctionStore = defineStore('auction', {
       const v = Number(value) || 0
       this.settings.budget = v >= 0 ? v : 0
     },
+    setCurrency(value) {
+      this.settings.currency = value || '🪙'
+    },
     resetAll() {
       this.$reset()
       this.settings.increment = 10
+      this.settings.currency = '🪙'
     },
     // Flow controls
     startAuction() {

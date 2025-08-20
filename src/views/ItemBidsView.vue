@@ -46,7 +46,7 @@ function goHome() {
         <ul class="records">
           <li v-for="(r, idx) in bidsByItem[i.id]?.bids || []" :key="idx">
             <span class="name">{{ r.participantName }}</span>
-            <span class="amount">🪙 {{ r.amount }}</span>
+            <span class="amount">{{ store.settings.currency }} {{ r.amount }}</span>
           </li>
           <li v-if="!(bidsByItem[i.id]?.bids || []).length" class="empty">无人出价</li>
         </ul>
