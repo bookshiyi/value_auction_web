@@ -1,0 +1,175 @@
+<script setup>
+import { computed } from 'vue'
+import { useAuctionStore } from '@/stores/auction'
+
+const emit = defineEmits(['close'])
+const store = useAuctionStore()
+
+const items = computed(() => store.items)
+const participants = computed(() => store.participants)
+const increment = computed({
+  get: () => store.settings.increment,
+  set: (v) => store.setIncrement(v),
+})
+const budget = computed({
+  get: () => store.settings.budget,
+  set: (v) => store.setBudget(v),
+})
+
+function addItem() {
+  store.addItem()
+}
+function removeItem(id) {
+  store.removeItem(id)
+}
+function addParticipant() {
+  store.addParticipant()
+}
+function removeParticipant(id) {
+  store.removeParticipant(id)
+}
+</script>
+
+<template>
+  <div class="overlay" @click.self="emit('close')">
+    <div class="panel">
+      <div class="header">
+        <h2>游戏设置</h2>
+        <button class="close" @click="emit('close')">✖</button>
+      </div>
+      <div class="section">
+        <h3>1. 拍品</h3>
+        <div class="rows">
+          <div v-for="item in items" :key="item.id" class="row">
+            <input v-model="item.name" placeholder="词条" />
+            <input v-model.number="item.startPrice" type="number" min="0" placeholder="起拍价" />
+            <button class="danger" @click="removeItem(item.id)">删除</button>
+          </div>
+          <button class="secondary" @click="addItem">+ 添加一行</button>
+        </div>
+      </div>
+      <div class="section">
+        <h3>2. 竞拍者</h3>
+        <div class="rows">
+          <div v-for="p in participants" :key="p.id" class="row row--participants">
+            <input v-model="p.name" placeholder="名字" />
+            <input v-model="p.avatar" placeholder="头像URL（可空）" />
+            <button class="danger" @click="removeParticipant(p.id)">删除</button>
+          </div>
+          <button class="secondary" @click="addParticipant">+ 添加一行</button>
+        </div>
+      </div>
+      <div class="section">
+        <h3>3. 规则</h3>
+        <div class="row">
+          <label>单次加价幅度：</label>
+          <input v-model.number="increment" type="number" min="1" />
+        </div>
+        <div class="row">
+          <label>每人总额度：</label>
+          <input v-model.number="budget" type="number" min="0" />
+        </div>
+      </div>
+      <div class="footer">
+        <button class="primary" @click="emit('close')">完成</button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+.panel {
+  width: min(1100px, 96vw);
+  max-height: 90vh;
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--color-border);
+}
+.close {
+  background: transparent;
+  border: none;
+  font-size: 18px;
+  color: var(--color-text);
+  cursor: pointer;
+  padding: 4px;
+}
+.section {
+  padding: 12px 16px;
+}
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.row {
+  display: grid;
+  grid-template-columns: 2fr 2fr 1fr auto;
+  gap: 8px;
+}
+.row.row--participants {
+  grid-template-columns: 2fr 2fr auto;
+}
+.row input {
+  padding: 8px 10px;
+  background: var(--color-background-soft);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+}
+.secondary {
+  align-self: start;
+  padding: 8px 12px;
+  background: var(--color-background-mute);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  color: var(--color-text);
+  cursor: pointer;
+}
+.danger {
+  padding: 8px 10px;
+  background: #b00020;
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  cursor: pointer;
+}
+.primary {
+  padding: 10px 14px;
+  background: hsla(160, 100%, 37%, 1);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.footer {
+  padding: 12px 16px;
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 720px) {
+  .row {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
