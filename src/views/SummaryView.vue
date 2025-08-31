@@ -104,7 +104,7 @@ function goHome() {
         <div v-for="p in participants" :key="p.id" class="card">
           <div class="header">
             <div class="name">{{ p.name }}</div>
-            <div class="spent">总花费：{{ store.settings.currency }} {{ p.spent || 0 }}</div>
+            <div class="spent">总花费 {{ p.spent || 0 }} {{ store.settings.currency }}</div>
           </div>
 
           <!-- 所有出价的词条 -->
@@ -117,8 +117,8 @@ function goHome() {
               >
                 <div class="item-info">
                   <span class="item-name">{{ item.name }}</span>
-                  <span class="bid-amount"
-                    >出价：{{ store.settings.currency }} {{ item.bidAmount }}</span
+                  <span class="bid-amount">
+                    {{ item.bidAmount }} {{ store.settings.currency }}</span
                   >
                 </div>
               </li>
@@ -135,23 +135,19 @@ function goHome() {
       <div class="discussion-questions">
         <div class="question-item">
           <span class="question-number">1.</span>
-          <span class="question-text">你最满意的拍品是哪个？</span>
+          <span class="question-text">你最满意的拍到了什么？最遗憾错过了什么？</span>
         </div>
         <div class="question-item">
           <span class="question-number">2.</span>
-          <span class="question-text">你最遗憾错过了哪些拍品？</span>
+          <span class="question-text">你对自己有什么新的发现？</span>
         </div>
         <div class="question-item">
           <span class="question-number">3.</span>
-          <span class="question-text">你认为哪些词条的价值被低估或高估了？</span>
+          <span class="question-text">有哪些让你感到意外的经历？</span>
         </div>
         <div class="question-item">
           <span class="question-number">4.</span>
-          <span class="question-text">有没有哪些是本来你觉得很重要但最终没有拍到的？</span>
-        </div>
-        <div class="question-item">
-          <span class="question-number">5.</span>
-          <span class="question-text">拍到的这些价值观，对你来说意味着什么？</span>
+          <span class="question-text">欢迎分享你的任何感受和想法</span>
         </div>
       </div>
     </div>

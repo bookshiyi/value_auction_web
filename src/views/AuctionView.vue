@@ -182,7 +182,7 @@ function getItemResult(itemId) {
 }
 
 .start-price {
-  font-size: 2vw;
+  font-size: 3vw;
   color: var(--color-text);
   opacity: 0.8;
   font-weight: 500;
@@ -338,8 +338,8 @@ function getItemResult(itemId) {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  min-width: 100px;
+  gap: 4px;
+  min-width: 40px;
   max-width: 150px;
   text-align: center;
 }

@@ -97,6 +97,7 @@ function handleStart() {
 <template>
   <div class="welcome">
     <div class="title">价值观拍卖会</div>
+
     <button
       class="btn btn-secondary btn-icon"
       @click="toggleTheme"
@@ -123,9 +124,19 @@ function handleStart() {
     <button class="btn btn-primary btn-lg" :disabled="!canStart" @click="handleStart">开始</button>
     <SettingsModal v-if="showSettings" @close="showSettings = false" />
   </div>
+
+  <div class="now-playing">🎵：September - Peter Bence</div>
 </template>
 
 <style scoped>
+.now-playing {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 28px;
+  color: var(--color-text);
+}
+
 .welcome {
   position: relative;
   width: 100%;

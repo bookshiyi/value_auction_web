@@ -28,7 +28,7 @@ function goHome() {
     <div class="grid">
       <div class="card" v-for="i in items" :key="i.id">
         <div class="name">{{ i.name }}</div>
-        <div class="price">起拍：{{ i.startPrice }} {{ store.settings.currency }}</div>
+        <div class="price">{{ i.startPrice }} {{ store.settings.currency }} 起拍</div>
       </div>
     </div>
     <button class="btn btn-primary btn-lg" @click="next">下一页</button>
@@ -69,12 +69,12 @@ h1 {
   gap: 8px;
 }
 .name {
-  font-size: 22px;
+  font-size: 28px;
   font-weight: 700;
   color: var(--color-heading);
 }
 .price {
-  font-size: 16px;
+  font-size: 26px;
   color: var(--color-text);
 }
 /* 按钮位置样式 */
