@@ -32,6 +32,8 @@
 
   --color-heading: var(--vt-c-text-light-1);
   --color-text: var(--vt-c-text-light-1);
+  --color-primary: #42b883;
+  --color-primary-hover: #369870;
 
   --section-gap: 160px;
 }
@@ -47,6 +49,8 @@ body.dark {
 
   --color-heading: var(--vt-c-text-dark-1);
   --color-text: var(--vt-c-text-dark-2);
+  --color-primary: #42b883;
+  --color-primary-hover: #369870;
 }
 
 /* Manual light theme - 优先级最高 */
@@ -60,6 +64,8 @@ body.light {
 
   --color-heading: var(--vt-c-text-light-1);
   --color-text: var(--vt-c-text-light-1);
+  --color-primary: #42b883;
+  --color-primary-hover: #369870;
 }
 
 /* Auto dark theme based on system preference - 优先级最低 */
@@ -74,6 +80,8 @@ body.light {
 
     --color-heading: var(--vt-c-text-dark-1);
     --color-text: var(--vt-c-text-dark-2);
+    --color-primary: #42b883;
+    --color-primary-hover: #369870;
   }
 }
 

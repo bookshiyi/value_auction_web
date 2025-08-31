@@ -94,6 +94,10 @@ function getAllBidsForItem(itemId) {
 function goHome() {
   router.push('/')
 }
+
+function goToDiscussion() {
+  router.push('/discussion')
+}
 </script>
 
 <template>
@@ -132,7 +136,10 @@ function goHome() {
       </div>
     </div>
 
-    <button class="btn btn-info btn-lg" @click="goHome">返回主页</button>
+    <div class="actions">
+      <button class="btn btn-info btn-lg" @click="goToDiscussion">进入讨论</button>
+      <button class="btn btn-info btn-lg" @click="goHome">返回主页</button>
+    </div>
   </div>
 </template>
 
@@ -198,43 +205,21 @@ h2 {
 }
 
 .name {
-  font-size: 18px;
+  font-size: 24px;
   font-weight: 700;
   color: var(--color-heading);
 }
 
 .item-name {
-  font-size: 18px;
+  font-size: 22px;
   font-weight: 700;
   color: var(--color-heading);
 }
 
 .spent {
-  font-size: 14px;
+  font-size: 20px;
   color: var(--color-text);
   font-weight: 600;
-}
-
-.item-status {
-  font-size: 14px;
-  font-weight: 600;
-  padding: 4px 8px;
-  border-radius: 6px;
-}
-
-.item-status.sold {
-  color: #10b981;
-  background: rgba(16, 185, 129, 0.1);
-}
-
-.item-status.unsold {
-  color: #ef4444;
-  background: rgba(239, 68, 68, 0.1);
-}
-
-.item-status.pending {
-  color: #f59e0b;
-  background: rgba(245, 158, 11, 0.1);
 }
 
 .section-title {
@@ -421,7 +406,7 @@ h2 {
 .bid-amount {
   color: var(--color-text);
   opacity: 0.8;
-  font-size: 14px;
+  font-size: 20px;
 }
 
 .won,
@@ -463,5 +448,12 @@ h2 {
   text-align: center;
   padding: 20px;
   font-style: italic;
+}
+
+.actions {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  margin-top: 32px;
 }
 </style>

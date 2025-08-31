@@ -20,6 +20,11 @@ const router = createRouter({
       component: () => import('../views/ParticipantBidsView.vue'),
     },
     { path: '/item-bids', name: 'itemBids', component: () => import('../views/ItemBidsView.vue') },
+    {
+      path: '/discussion',
+      name: 'discussion',
+      component: () => import('../views/DiscussionView.vue'),
+    },
   ],
 })
 
