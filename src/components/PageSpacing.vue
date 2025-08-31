@@ -1,16 +1,17 @@
 <template>
-  <div v-if="store.settings.showPageSpacing" class="page-spacing">
+  <!-- <div v-if="store.settings.showPageSpacing" class="page-spacing"> -->
+  <div class="page-spacing">
     <div class="spacing-top"></div>
     <div class="spacing-content">
       <slot></slot>
     </div>
     <div class="spacing-bottom"></div>
   </div>
-  <div v-else class="page-spacing">
+  <!-- <div v-else class="page-spacing">
     <div class="spacing-content">
       <slot></slot>
     </div>
-  </div>
+  </div> -->
 </template>
 
 <script setup>
@@ -29,7 +30,7 @@ const store = useAuctionStore()
 
 .spacing-top {
   flex: 1;
-  min-height: 0;
+  min-height: 100px; /* 设置最小高度确保可见 */
   background: transparent;
 }
 
@@ -40,7 +41,7 @@ const store = useAuctionStore()
 
 .spacing-bottom {
   flex: 1;
-  min-height: 0;
+  min-height: 100px; /* 设置最小高度确保可见 */
   background: transparent;
 }
 </style>

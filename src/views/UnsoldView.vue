@@ -38,10 +38,11 @@ function backHome() {
 .stage {
   position: relative;
   width: 100%;
-  height: 100vh;
+  height: 100%;
   display: flex;
   flex-direction: column;
   padding: 24px;
+  padding-bottom: 120px; /* 增加底部padding，确保按钮不被遮挡 */
 }
 h1 {
   text-align: center;

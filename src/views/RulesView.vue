@@ -33,12 +33,21 @@ function goHome() {
       <li>低于起拍价视为流拍</li>
       <li>预算实时限制：每位竞拍者出价不可超过其剩余额度</li>
     </ul>
-    <button class="btn btn-primary btn-lg" @click="next">进入竞拍</button>
-    <button class="btn btn-info btn-lg" @click="goHome">返回主页</button>
+    <div class="bottom-buttons">
+      <button class="btn btn-info btn-lg" @click="goHome">返回主页</button>
+      <button class="btn btn-primary btn-lg" @click="next">进入竞拍</button>
+    </div>
   </div>
 </template>
 
 <style scoped>
+.bottom-buttons {
+  display: flex;
+  justify-content: space-between;
+  padding: 24px;
+  background: var(--color-background);
+  border-top: 1px solid var(--color-border);
+}
 .stage {
   position: relative;
   width: 100%;
@@ -54,9 +63,10 @@ h1 {
   color: var(--color-heading);
 }
 ul {
-  font-size: 2vw;
+  font-size: 3vw;
   color: var(--color-text);
   line-height: 1.8;
+  font-weight: 500;
 }
 .next {
   position: absolute;

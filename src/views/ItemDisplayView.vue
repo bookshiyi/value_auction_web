@@ -32,11 +32,12 @@ function next() {
 .stage {
   position: relative;
   width: 100%;
-  height: 100vh;
+  height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  padding-bottom: 120px; /* 增加底部padding，确保按钮不被遮挡 */
 }
 .name {
   font-size: 9vw;

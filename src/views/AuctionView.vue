@@ -133,9 +133,10 @@ function getItemResult(itemId) {
 .stage {
   position: relative;
   width: 100%;
-  height: 100vh;
+  height: 100%;
   display: flex;
   flex-direction: column;
+  padding-bottom: 120px; /* 增加底部padding，确保按钮不被遮挡 */
 }
 
 /* 拍品名称区域 - 在上方居中 */
@@ -344,7 +345,7 @@ function getItemResult(itemId) {
 }
 
 .progress-item-name {
-  font-size: 12px;
+  font-size: 20px;
   font-weight: 600;
   color: var(--color-heading);
   word-break: break-word;
@@ -352,7 +353,7 @@ function getItemResult(itemId) {
 }
 
 .item-status {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--color-heading);
 }
