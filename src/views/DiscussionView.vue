@@ -5,12 +5,10 @@ const router = useRouter()
 
 // 预设的讨论问题
 const discussionQuestions = [
-  '在这次拍卖中，你采用了什么样的竞拍策略？有什么成功或失败的经验可以分享？',
-  '你认为哪些词条的价值被低估或高估了？为什么？',
-  '在竞拍过程中，你经历了哪些心理变化？如何控制自己的情绪？',
-  '如果有团队竞拍，你们是如何协调和决策的？有什么好的协作方式？',
-  '你觉得这次拍卖的规则有什么可以改进的地方？有什么建议？',
-  '如果再次参与类似的拍卖，你会如何调整自己的策略？',
+  '你最满意的拍品是哪个？',
+  '你最遗憾错过了哪些拍品？',
+  '你认为哪些词条的价值被低估或高估了？',
+  '有没有哪些是本来你觉得很重要但最终没有拍到的？',
 ]
 
 // 返回汇总页面
@@ -22,8 +20,7 @@ function goBack() {
 <template>
   <div class="discussion-stage">
     <div class="header">
-      <h1>拍卖讨论</h1>
-      <p class="subtitle">以下是讨论话题，大家可以现场讨论</p>
+      <h1>讨论互动</h1>
     </div>
 
     <div class="questions-list">
@@ -68,7 +65,7 @@ h1 {
 }
 
 .questions-list {
-  max-width: 800px;
+  /* max-width: 900px; */
   margin: 0 auto 32px auto;
 }
 
@@ -84,7 +81,7 @@ h1 {
 }
 
 .question-number {
-  font-size: 20px;
+  font-size: 30px;
   font-weight: 700;
   color: var(--color-primary);
   margin-right: 16px;
@@ -92,7 +89,7 @@ h1 {
 }
 
 .question-text {
-  font-size: 16px;
+  font-size: 26px;
   color: var(--color-text);
   flex: 1;
 }
