@@ -94,17 +94,11 @@ function getAllBidsForItem(itemId) {
 function goHome() {
   router.push('/')
 }
-
-function goToDiscussion() {
-  router.push('/discussion')
-}
 </script>
 
 <template>
   <div class="stage">
     <h1>成交汇总</h1>
-
-    <!-- 个人成就汇总 -->
     <div class="participants-summary">
       <div class="list">
         <div v-for="p in participants" :key="p.id" class="card">
@@ -136,8 +130,33 @@ function goToDiscussion() {
       </div>
     </div>
 
+    <!-- 讨论话题 -->
+    <div class="discussion-section">
+      <div class="discussion-questions">
+        <div class="question-item">
+          <span class="question-number">1.</span>
+          <span class="question-text">你最满意的拍品是哪个？</span>
+        </div>
+        <div class="question-item">
+          <span class="question-number">2.</span>
+          <span class="question-text">你最遗憾错过了哪些拍品？</span>
+        </div>
+        <div class="question-item">
+          <span class="question-number">3.</span>
+          <span class="question-text">你认为哪些词条的价值被低估或高估了？</span>
+        </div>
+        <div class="question-item">
+          <span class="question-number">4.</span>
+          <span class="question-text">有没有哪些是本来你觉得很重要但最终没有拍到的？</span>
+        </div>
+        <div class="question-item">
+          <span class="question-number">5.</span>
+          <span class="question-text">拍到的这些价值观，对你来说意味着什么？</span>
+        </div>
+      </div>
+    </div>
+
     <div class="actions">
-      <button class="btn btn-info btn-lg" @click="goToDiscussion">进入讨论</button>
       <button class="btn btn-info btn-lg" @click="goHome">返回主页</button>
     </div>
   </div>
@@ -450,10 +469,70 @@ h2 {
   font-style: italic;
 }
 
+.discussion-section {
+  margin-bottom: 32px;
+}
+
+.discussion-section h2 {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.discussion-questions {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.question-item {
+  display: flex;
+  align-items: flex-start;
+  padding: 20px;
+  margin-bottom: 16px;
+  background: var(--color-background-soft);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  line-height: 1.6;
+}
+
+.question-number {
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--color-primary);
+  margin-right: 16px;
+  min-width: 40px;
+}
+
+.question-text {
+  font-size: 26px;
+  color: var(--color-text);
+  flex: 1;
+}
+
 .actions {
   display: flex;
   gap: 16px;
   justify-content: center;
   margin-top: 32px;
+}
+
+@media (max-width: 768px) {
+  .list {
+    grid-template-columns: 1fr;
+  }
+
+  .question-item {
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+
+  .question-number {
+    font-size: 24px;
+    margin-right: 12px;
+    min-width: 30px;
+  }
+
+  .question-text {
+    font-size: 20px;
+  }
 }
 </style>
