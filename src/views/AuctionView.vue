@@ -339,13 +339,13 @@ function getItemResult(itemId) {
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  min-width: 40px;
+  min-width: 90px;
   max-width: 150px;
   text-align: center;
 }
 
 .progress-item-name {
-  font-size: 20px;
+  font-size: 24px;
   font-weight: 600;
   color: var(--color-heading);
   word-break: break-word;

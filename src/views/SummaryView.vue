@@ -98,7 +98,6 @@ function goHome() {
 
 <template>
   <div class="stage">
-    <h1>成交汇总</h1>
     <div class="participants-summary">
       <div class="list">
         <div v-for="p in participants" :key="p.id" class="card">
@@ -165,8 +164,7 @@ function goHome() {
   height: 100%;
   display: flex;
   flex-direction: column;
-  padding: 24px;
-  padding-bottom: 120px;
+  padding: 0 20px 10px 20px;
 }
 
 h1 {
@@ -198,7 +196,7 @@ h2 {
   background: var(--color-background-soft);
   border: 1px solid var(--color-border);
   border-radius: 12px;
-  padding: 16px;
+  padding: 10px;
 }
 
 .header {
@@ -220,13 +218,13 @@ h2 {
 }
 
 .name {
-  font-size: 24px;
+  font-size: 16px;
   font-weight: 700;
   color: var(--color-heading);
 }
 
 .item-name {
-  font-size: 22px;
+  font-size: 16px;
   font-weight: 700;
   color: var(--color-heading);
 }
@@ -241,23 +239,23 @@ h2 {
   font-weight: 600;
   color: var(--color-heading);
   display: block;
-  margin-bottom: 8px;
+  margin-bottom: 2px;
 }
 
 .bid-items {
-  margin-bottom: 16px;
+  margin-bottom: 10px;
 }
 
 .bid-items ul {
   list-style: none;
   padding-left: 0;
-  margin: 8px 0;
+  margin: 2px 0;
 }
 
 .bid-items li {
   display: flex;
   flex-direction: column;
-  padding: 12px;
+  padding: 6px;
   margin-bottom: 8px;
   border-radius: 8px;
   border: 1px solid var(--color-border);
