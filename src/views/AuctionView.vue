@@ -2,6 +2,8 @@
 import { onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuctionStore } from '@/stores/auction'
+import BidBar from '@/components/BidBar.vue'
+import BidAmount from '@/components/BidAmount.vue'
 
 const router = useRouter()
 const store = useAuctionStore()
@@ -20,6 +22,9 @@ const maxBid = computed(() => {
   const bids = Object.values(store.flow.currentBids || {})
   return bids.length > 0 ? Math.max(...bids) : 0
 })
+
+// 计算起拍价
+const startPrice = computed(() => store.currentItem?.startPrice || 0)
 
 function inc(pid) {
   store.increaseBid(pid)
@@ -66,26 +71,26 @@ function getItemResult(itemId) {
       <div class="grid">
         <div class="cell" v-for="p in participants" :key="p.id">
           <div class="bar-wrap">
-            <div
-              class="bar"
-              :class="{ highest: (store.flow.currentBids[p.id] || 0) === maxBid && maxBid > 0 }"
-              :style="{
-                height:
-                  maxBid > 0 ? ((store.flow.currentBids[p.id] || 0) / maxBid) * 180 + 'px' : '0px',
-              }"
-            ></div>
-            <div class="bid">{{ store.flow.currentBids[p.id] || 0 }}</div>
+            <BidAmount :amount="store.flow.currentBids[p.id] || 0" />
+            <BidBar
+              :current-bid="store.flow.currentBids[p.id] || 0"
+              :max-bid="maxBid"
+              :start-price="startPrice"
+            />
           </div>
-          <button class="inc" @click="inc(p.id)" :disabled="store.remainingBudget(p.id) <= 0">
+          <button
+            class="btn btn-primary btn-sm custom-bid-button"
+            @click="inc(p.id)"
+            :disabled="store.remainingBudget(p.id) <= 0"
+          >
             +{{ store.settings.increment }} {{ store.settings.currency }}
           </button>
           <div class="avatar">
-            <img v-if="p.avatar" :src="p.avatar" alt="avatar" />
-            <div v-else class="placeholder">{{ p.name?.slice(0, 1) || '🧑' }}</div>
+            <div class="placeholder">{{ p.name?.slice(-2) || '👤' }}</div>
           </div>
           <div class="name">{{ p.name }}</div>
           <div class="remain">
-            可用：{{ store.remainingBudget(p.id) }} {{ store.settings.currency }}
+            可用 {{ store.remainingBudget(p.id) }} {{ store.settings.currency }}
           </div>
         </div>
       </div>
@@ -118,8 +123,8 @@ function getItemResult(itemId) {
 
     <!-- 底部按钮 -->
     <div class="bottom-buttons">
-      <button class="back-home" @click="goHome">返回主页</button>
-      <button class="finish" @click="endRound">结束本轮</button>
+      <button class="btn btn-info btn-lg" @click="goHome">返回主页</button>
+      <button class="btn btn-success btn-lg" @click="endRound">结束本轮</button>
     </div>
   </div>
 </template>
@@ -197,9 +202,9 @@ function getItemResult(itemId) {
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 32px;
-  padding: 24px;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: 14px;
+  padding: 14px;
   align-content: start;
 }
 
@@ -224,42 +229,14 @@ function getItemResult(itemId) {
 }
 
 .bar-wrap {
-  position: relative;
+  /* position: relative; */
   width: 40px;
   height: 180px;
-  background: var(--color-background-mute);
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  overflow: visible;
   display: flex;
   align-items: flex-end;
   justify-content: center;
   margin-bottom: 8px;
-}
-
-.bar {
-  width: 100%;
-  background: hsla(160, 100%, 37%, 1);
-  transition: height 0.3s ease;
-}
-
-.bar.highest {
-  background: hsla(39, 100%, 50%, 1); /* Orange for highest bid */
-}
-
-.bid {
-  position: absolute;
-  top: -35px;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--color-text);
-  background: var(--color-background);
-  padding: 4px 8px;
-  border-radius: 6px;
-  border: 1px solid var(--color-border);
-  white-space: nowrap;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  z-index: 10;
+  margin-top: 20px;
 }
 
 /* 动画关键帧 */
@@ -328,29 +305,21 @@ function getItemResult(itemId) {
 }
 
 .name {
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 600;
   color: var(--color-heading);
 }
 
 .remain {
-  font-size: 14px;
+  font-size: 22px;
   color: var(--color-text);
 }
 
-.inc {
-  padding: 8px 12px;
-  border: none;
-  border-radius: 999px;
-  color: #fff;
-  background: hsla(160, 100%, 37%, 1);
-  cursor: pointer;
-}
+/* 按钮样式已移至全局按钮样式文件 */
 
-.inc:disabled {
-  background: var(--color-border);
-  color: var(--color-text);
-  cursor: not-allowed;
+/* 自定义出价按钮样式 */
+.custom-bid-button {
+  font-size: 24px !important;
 }
 
 /* 拍品进度条 */
@@ -405,21 +374,5 @@ function getItemResult(itemId) {
   border-top: 1px solid var(--color-border);
 }
 
-.finish {
-  padding: 12px 18px;
-  border: none;
-  border-radius: 999px;
-  color: #fff;
-  background: #8e44ad;
-  cursor: pointer;
-}
-
-.back-home {
-  padding: 12px 18px;
-  border: none;
-  border-radius: 999px;
-  color: #fff;
-  background: #3498db;
-  cursor: pointer;
-}
+/* 按钮样式已移至全局按钮样式文件 */
 </style>

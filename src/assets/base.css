@@ -36,7 +36,7 @@
   --section-gap: 160px;
 }
 
-/* Manual dark theme */
+/* Manual dark theme - 优先级最高 */
 body.dark {
   --color-background: var(--vt-c-black);
   --color-background-soft: var(--vt-c-black-soft);
@@ -49,9 +49,22 @@ body.dark {
   --color-text: var(--vt-c-text-dark-2);
 }
 
-/* Auto dark theme based on system preference */
+/* Manual light theme - 优先级最高 */
+body.light {
+  --color-background: var(--vt-c-white);
+  --color-background-soft: var(--vt-c-white-soft);
+  --color-background-mute: var(--vt-c-white-mute);
+
+  --color-border: var(--vt-c-divider-light-2);
+  --color-border-hover: var(--vt-c-divider-light-1);
+
+  --color-heading: var(--vt-c-text-light-1);
+  --color-text: var(--vt-c-text-light-1);
+}
+
+/* Auto dark theme based on system preference - 优先级最低 */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not(.light):not(.dark) {
     --color-background: var(--vt-c-black);
     --color-background-soft: var(--vt-c-black-soft);
     --color-background-mute: var(--vt-c-black-mute);

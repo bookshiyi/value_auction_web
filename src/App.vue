@@ -1,10 +1,13 @@
 <script setup>
 import { RouterView } from 'vue-router'
+import PageSpacing from '@/components/PageSpacing.vue'
 </script>
 
 <template>
   <div class="app-container">
-    <RouterView />
+    <PageSpacing>
+      <RouterView />
+    </PageSpacing>
   </div>
 </template>
 

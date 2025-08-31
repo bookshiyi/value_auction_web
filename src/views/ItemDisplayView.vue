@@ -24,7 +24,7 @@ function next() {
     <div class="price">
       起拍价：{{ store.settings.currency }} {{ store.currentItem.startPrice }}
     </div>
-    <button class="next" @click="next">下一页</button>
+    <button class="btn btn-primary btn-lg" @click="next">下一页</button>
   </div>
 </template>
 

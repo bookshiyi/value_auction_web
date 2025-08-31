@@ -52,8 +52,8 @@ function goHome() {
         </ul>
       </div>
     </div>
-    <button class="next" @click="goBack">返回汇总</button>
-    <button class="back-home" @click="goHome">返回主页</button>
+    <button class="btn btn-primary btn-lg" @click="goBack">返回汇总</button>
+    <button class="btn btn-info btn-lg" @click="goHome">返回主页</button>
   </div>
 </template>
 
@@ -113,26 +113,16 @@ h1 {
 .empty {
   opacity: 0.7;
 }
-.next {
+/* 按钮位置样式 */
+.btn-lg:nth-child(3) {
   position: absolute;
   right: 24px;
   bottom: 24px;
-  padding: 12px 18px;
-  border: none;
-  border-radius: 999px;
-  color: #fff;
-  background: hsla(160, 100%, 37%, 1);
-  cursor: pointer;
 }
-.back-home {
+
+.btn-lg:nth-child(4) {
   position: absolute;
   left: 24px;
   bottom: 24px;
-  padding: 12px 18px;
-  border: none;
-  border-radius: 999px;
-  color: #fff;
-  background: #3498db;
-  cursor: pointer;
 }
 </style>

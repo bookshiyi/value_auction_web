@@ -62,11 +62,11 @@ function goHome() {
       </div>
     </div>
     <div class="actions">
-      <button class="btn" @click="goParticipantBids">查看个人出价记录</button>
-      <button class="btn" @click="goItemBids">查看拍品出价记录</button>
-      <button class="next" @click="goUnsold">查看流拍词条</button>
+      <button class="btn btn-secondary btn-sm" @click="goParticipantBids">查看个人出价记录</button>
+      <button class="btn btn-secondary btn-sm" @click="goItemBids">查看拍品出价记录</button>
+      <button class="btn btn-primary btn-sm" @click="goUnsold">查看流拍词条</button>
     </div>
-    <button class="back-home" @click="goHome">返回主页</button>
+    <button class="btn btn-info btn-lg" @click="goHome">返回主页</button>
   </div>
 </template>
 
@@ -136,31 +136,12 @@ h1 {
   gap: 12px;
   align-items: center;
 }
-.btn {
-  padding: 10px 14px;
-  border: none;
-  border-radius: 10px;
-  color: #fff;
-  background: #3b82f6;
-  cursor: pointer;
-}
-.next {
-  padding: 12px 18px;
-  border: none;
-  border-radius: 999px;
-  color: #fff;
-  background: hsla(160, 100%, 37%, 1);
-  cursor: pointer;
-}
-.back-home {
+/* 按钮样式已移至全局按钮样式文件 */
+
+/* 返回主页按钮位置 */
+.btn-info.btn-lg {
   position: absolute;
   left: 24px;
   bottom: 24px;
-  padding: 12px 18px;
-  border: none;
-  border-radius: 999px;
-  color: #fff;
-  background: #3498db;
-  cursor: pointer;
 }
 </style>

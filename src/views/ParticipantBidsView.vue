@@ -68,8 +68,8 @@ function goHome() {
         </ul>
       </div>
     </div>
-    <button class="next" @click="goBack">返回汇总</button>
-    <button class="back-home" @click="goHome">返回主页</button>
+    <button class="btn btn-primary btn-lg" @click="goBack">返回汇总</button>
+    <button class="btn btn-info btn-lg" @click="goHome">返回主页</button>
   </div>
 </template>
 

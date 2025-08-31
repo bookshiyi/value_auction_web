@@ -9,7 +9,7 @@ export const useAuctionStore = defineStore('auction', {
   state: () => ({
     items: [], // { id, name, startPrice }
     participants: [], // { id, name, avatar, budget, spent, wonItemIds: [] }
-    settings: { increment: 10, budget: 1000, currency: '🪙' },
+    settings: { increment: 10, budget: 1000, currency: '🪙', showPageSpacing: false },
     ui: { showSettings: false },
     flow: {
       currentStep: 'welcome', // 'welcome' | 'itemDisplay' | 'rules' | 'auction' | 'summary' | 'unsold'
@@ -54,7 +54,12 @@ export const useAuctionStore = defineStore('auction', {
         const raw = localStorage.getItem('auction_store_v1')
         if (raw) {
           // 如果有本地缓存，使用缓存数据
-          this.$patch(JSON.parse(raw))
+          const parsed = JSON.parse(raw)
+          // 确保showPageSpacing默认为false
+          if (parsed.settings) {
+            parsed.settings.showPageSpacing = false
+          }
+          this.$patch(parsed)
         } else {
           // 如果没有本地缓存，使用默认配置（第一次访问）
           this.items = [...defaultGameConfig.items]
@@ -67,6 +72,9 @@ export const useAuctionStore = defineStore('auction', {
         this.participants = [...defaultGameConfig.participants]
         this.settings = { ...defaultGameConfig.settings }
       }
+      // 强制设置showPageSpacing为false
+      this.settings.showPageSpacing = false
+
       this.$subscribe((_, state) => {
         try {
           localStorage.setItem('auction_store_v1', JSON.stringify(state))
@@ -84,7 +92,6 @@ export const useAuctionStore = defineStore('auction', {
       this.participants.push({
         id: generateId('user'),
         name: '',
-        avatar: '',
         budget: 0,
         spent: 0,
         wonItemIds: [],
@@ -117,10 +124,14 @@ export const useAuctionStore = defineStore('auction', {
     setCurrency(value) {
       this.settings.currency = value || '🪙'
     },
+    setPageSpacing(value) {
+      this.settings.showPageSpacing = !!value
+    },
     resetAll() {
       this.$reset()
       this.settings.increment = 10
       this.settings.currency = '🪙'
+      this.settings.showPageSpacing = false
     },
     // Flow controls
     startAuction() {

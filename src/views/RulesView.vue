@@ -33,8 +33,8 @@ function goHome() {
       <li>低于起拍价视为流拍</li>
       <li>预算实时限制：每位竞拍者出价不可超过其剩余额度</li>
     </ul>
-    <button class="next" @click="next">进入竞拍</button>
-    <button class="back-home" @click="goHome">返回主页</button>
+    <button class="btn btn-primary btn-lg" @click="next">进入竞拍</button>
+    <button class="btn btn-info btn-lg" @click="goHome">返回主页</button>
   </div>
 </template>
 

@@ -9,15 +9,32 @@ const store = useAuctionStore()
 const showSettings = ref(false)
 const isFullscreen = ref(false)
 const isDark = ref(false)
+const themeMode = ref('auto') // 'auto', 'light', 'dark'
 
 onMounted(() => {
   store.init()
-  // 检测当前主题
-  isDark.value = document.documentElement.classList.contains('dark')
+
+  // 从 localStorage 读取保存的主题设置
+  const savedTheme = localStorage.getItem('theme-mode')
+  if (savedTheme) {
+    themeMode.value = savedTheme
+    applyTheme(savedTheme)
+  } else {
+    // 如果没有保存的设置，检测系统主题
+    themeMode.value = 'auto'
+    applySystemTheme()
+  }
 
   // 检测全屏状态
   document.addEventListener('fullscreenchange', () => {
     isFullscreen.value = !!document.fullscreenElement
+  })
+
+  // 监听系统主题变化
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+    if (themeMode.value === 'auto') {
+      applySystemTheme()
+    }
   })
 })
 
@@ -31,12 +48,39 @@ function toggleFullscreen() {
   }
 }
 
-function toggleTheme() {
-  isDark.value = !isDark.value
-  if (isDark.value) {
-    document.documentElement.classList.add('dark')
+function applySystemTheme() {
+  const isSystemDark = window.matchMedia('(prefers-color-scheme: dark)').matches
+  isDark.value = isSystemDark
+
+  // 移除手动主题类，让系统主题生效
+  document.body.classList.remove('light', 'dark')
+}
+
+function applyTheme(mode) {
+  themeMode.value = mode
+  localStorage.setItem('theme-mode', mode)
+
+  // 移除所有主题类
+  document.body.classList.remove('light', 'dark')
+
+  if (mode === 'auto') {
+    applySystemTheme()
+  } else if (mode === 'dark') {
+    isDark.value = true
+    document.body.classList.add('dark')
   } else {
-    document.documentElement.classList.remove('dark')
+    isDark.value = false
+    document.body.classList.add('light')
+  }
+}
+
+function toggleTheme() {
+  if (themeMode.value === 'auto') {
+    applyTheme('dark')
+  } else if (themeMode.value === 'dark') {
+    applyTheme('light')
+  } else {
+    applyTheme('auto')
   }
 }
 
@@ -54,21 +98,29 @@ function handleStart() {
   <div class="welcome">
     <div class="title">价值观拍卖会</div>
     <button
-      class="theme-toggle"
+      class="btn btn-secondary btn-icon"
       @click="toggleTheme"
-      :title="isDark ? '切换到浅色模式' : '切换到深色模式'"
+      :title="
+        themeMode === 'auto'
+          ? '自动模式'
+          : themeMode === 'dark'
+            ? '切换到浅色模式'
+            : '切换到深色模式'
+      "
     >
-      {{ isDark ? '☀️' : '🌙' }}
+      {{ themeMode === 'auto' ? '🔄' : themeMode === 'dark' ? '☀️' : '🌙' }}
     </button>
     <button
-      class="fullscreen"
+      class="btn btn-secondary btn-icon"
       @click="toggleFullscreen"
       :title="isFullscreen ? '退出全屏' : '进入全屏'"
     >
       {{ isFullscreen ? '⛶' : '⛶' }}
     </button>
-    <button class="gear" aria-label="设置" @click="showSettings = true">⚙️</button>
-    <button class="start" :disabled="!canStart" @click="handleStart">开始</button>
+    <button class="btn btn-secondary btn-icon" aria-label="设置" @click="showSettings = true">
+      ⚙️
+    </button>
+    <button class="btn btn-primary btn-lg" :disabled="!canStart" @click="handleStart">开始</button>
     <SettingsModal v-if="showSettings" @close="showSettings = false" />
   </div>
 </template>
@@ -89,57 +141,29 @@ function handleStart() {
   color: var(--color-heading);
   text-align: center;
 }
-.theme-toggle {
+/* 按钮位置样式 */
+.btn-icon {
   position: absolute;
+}
+
+.btn-icon:nth-child(2) {
   left: 24px;
   top: 24px;
-  font-size: 24px;
-  background: var(--color-background-soft);
-  color: var(--color-text);
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  padding: 10px 14px;
-  cursor: pointer;
 }
-.fullscreen {
-  position: absolute;
+
+.btn-icon:nth-child(3) {
   right: 24px;
   top: 24px;
-  font-size: 20px;
-  background: var(--color-background-soft);
-  color: var(--color-text);
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  padding: 10px 14px;
-  cursor: pointer;
 }
-.gear {
-  position: absolute;
+
+.btn-icon:nth-child(4) {
   left: 24px;
   bottom: 24px;
-  font-size: 24px;
-  background: var(--color-background-soft);
-  color: var(--color-text);
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  padding: 10px 14px;
-  cursor: pointer;
 }
-.start {
+
+.btn-lg {
   position: absolute;
   right: 24px;
   bottom: 24px;
-  font-size: 20px;
-  background: hsla(160, 100%, 37%, 1);
-  color: #fff;
-  border: none;
-  border-radius: 999px;
-  padding: 12px 22px;
-  cursor: pointer;
-}
-.start:disabled {
-  background: var(--color-border);
-  color: var(--color-text);
-  cursor: not-allowed;
 }
 </style>

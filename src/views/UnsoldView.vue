@@ -29,8 +29,8 @@ function backHome() {
       </div>
       <div v-if="!unsoldItems.length" class="empty">无流拍词条</div>
     </div>
-    <button class="next" @click="backHome">返回首页</button>
-    <button class="back-home" @click="backHome">返回主页</button>
+    <button class="btn btn-primary btn-lg" @click="backHome">返回首页</button>
+    <button class="btn btn-info btn-lg" @click="backHome">返回主页</button>
   </div>
 </template>
 
