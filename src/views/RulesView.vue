@@ -30,6 +30,8 @@ function goHome() {
       <li>竞拍人数：{{ store.participants.length }}</li>
       <li>每人总额度： {{ store.settings.budget }} {{ store.settings.currency }}</li>
       <li>单次加价幅度： {{ store.settings.increment }} {{ store.settings.currency }}</li>
+      <li>竞拍者告知主持人出价金额</li>
+      <li>只有单轮出价最高的人需要支付费用</li>
       <li>低于起拍价视为流拍</li>
       <li>预算实时限制：每位竞拍者出价不可超过其剩余额度</li>
     </ul>
