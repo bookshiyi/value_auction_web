@@ -40,6 +40,17 @@ onMounted(() => {
 
 const canStart = computed(() => store.items.length > 0 && store.participants.length > 0)
 
+// 从竞拍者列表中获取所有用户名并用 ｜ 连接
+const auctioneerNames = computed(() => {
+  if (store.participants.length === 0) {
+    return '暂无竞拍者，请在设置中添加'
+  }
+  return store.participants
+    .filter((p) => p.name && p.name.trim()) // 过滤掉空名字
+    .map((p) => p.name.trim())
+    .join(' ｜ ')
+})
+
 function toggleFullscreen() {
   if (!document.fullscreenElement) {
     document.documentElement.requestFullscreen()
@@ -125,7 +136,9 @@ function handleStart() {
     <SettingsModal v-if="showSettings" @close="showSettings = false" />
   </div>
 
-  <div class="now-playing">🎵：September - Peter Bence</div>
+  <div class="now-playing">竞拍嘉宾</div>
+  <div class="now-playing">{{ auctioneerNames }}</div>
+  <!-- <div class="now-playing">🎵 Lullaby - Enzalla ｜ 🕙 21:30开始</div> -->
 </template>
 
 <style scoped>
@@ -147,7 +160,7 @@ function handleStart() {
   background: var(--color-background);
 }
 .title {
-  font-size: 8vw;
+  font-size: 12vw;
   font-weight: 800;
   color: var(--color-heading);
   text-align: center;

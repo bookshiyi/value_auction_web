@@ -1,5 +1,7 @@
 <script setup>
-import { onMounted, computed } from 'vue'
+import { onMounted, computed, ref } from 'vue'
+
+// import { onMounted, computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuctionStore } from '@/stores/auction'
 import BidBar from '@/components/BidBar.vue'
@@ -7,6 +9,9 @@ import BidAmount from '@/components/BidAmount.vue'
 
 const router = useRouter()
 const store = useAuctionStore()
+
+// 添加一个本地的响应式状态来跟踪当前轮次不参与的用户
+const excludedUsers = ref(new Set())
 
 onMounted(() => {
   store.init()
@@ -26,13 +31,30 @@ const maxBid = computed(() => {
 // 计算起拍价
 const startPrice = computed(() => store.currentItem?.startPrice || 0)
 
+// 切换参与状态
+function toggleParticipation(participantId) {
+  if (excludedUsers.value.has(participantId)) {
+    excludedUsers.value.delete(participantId)
+  } else {
+    excludedUsers.value.add(participantId)
+  }
+}
+
+// 检查用户是否被排除
+function isExcluded(participantId) {
+  return excludedUsers.value.has(participantId)
+}
+
+// 修改 inc 方法，被排除的用户不能加价
 function inc(pid) {
+  if (isExcluded(pid)) return
   store.increaseBid(pid)
 }
 
 function endRound() {
   const res = store.finalizeCurrentItem()
   const next = store.nextItemOrSummary()
+  excludedUsers.value.clear()
   if (next === 'next-item') {
     router.push('/auction')
   } else {
@@ -43,16 +65,26 @@ function endRound() {
 function goHome() {
   router.push('/')
 }
-
 function getItemResult(itemId) {
   const soldRecord = store.results.soldRecords.find((r) => r.itemId === itemId)
   if (soldRecord) {
-    return `${store.settings.currency} ${soldRecord.amount}`
+    // 找到获胜者的信息
+    const winner = store.participants.find((p) => p.id === soldRecord.winnerId)
+    const winnerName = winner ? winner.name : '未知用户'
+    return `${winnerName} ${soldRecord.amount}${store.settings.currency} `
   } else if (store.results.unsoldItemIds.includes(itemId)) {
     return '流拍'
   } else {
     return '未开始'
   }
+}
+
+// 计算每个人的实际剩余余额（不包括当前出价）
+const getActualBalance = (participantId) => {
+  const p = store.participants.find((x) => x.id === participantId)
+  if (!p) return 0
+  const total = Number(store.settings.budget) || 0
+  return Math.max(0, total - (p.spent || 0))
 }
 </script>
 
@@ -69,7 +101,7 @@ function getItemResult(itemId) {
     <!-- 竞拍者信息区域 - 与进度条底端对齐 -->
     <div class="auction-section">
       <div class="grid">
-        <div class="cell" v-for="p in participants" :key="p.id">
+        <!-- <div class="cell" v-for="p in participants" :key="p.id">
           <div class="bar-wrap">
             <BidAmount :amount="store.flow.currentBids[p.id] || 0" />
             <BidBar
@@ -89,8 +121,42 @@ function getItemResult(itemId) {
             <div class="placeholder">{{ p.name?.slice(-2) || '👤' }}</div>
           </div>
           <div class="name">{{ p.name }}</div>
-          <div class="remain">
-            可用 {{ store.remainingBudget(p.id) }} {{ store.settings.currency }}
+          <div class="remain">余额 {{ getActualBalance(p.id) }} {{ store.settings.currency }}</div>
+        </div> -->
+        <div
+          class="cell"
+          v-for="p in participants"
+          :key="p.id"
+          :class="{ excluded: isExcluded(p.id) }"
+        >
+          <div class="bar-wrap">
+            <BidAmount :amount="store.flow.currentBids[p.id] || 0" />
+            <BidBar
+              :current-bid="store.flow.currentBids[p.id] || 0"
+              :max-bid="maxBid"
+              :start-price="startPrice"
+            />
+          </div>
+          <button
+            class="btn btn-primary btn-sm custom-bid-button"
+            @click="inc(p.id)"
+            :disabled="store.remainingBudget(p.id) <= 0 || isExcluded(p.id)"
+          >
+            +{{ store.settings.increment }} {{ store.settings.currency }}
+          </button>
+          <div
+            class="avatar"
+            @click="toggleParticipation(p.id)"
+            :class="{ excluded: isExcluded(p.id) }"
+          >
+            <div class="placeholder">
+              <span v-if="!isExcluded(p.id)">{{ p.name?.slice(-2) || '👤' }}</span>
+              <span v-else class="excluded-icon">🚫</span>
+            </div>
+          </div>
+          <div class="name" :class="{ excluded: isExcluded(p.id) }">{{ p.name }}</div>
+          <div class="remain" :class="{ excluded: isExcluded(p.id) }">
+            余额 {{ getActualBalance(p.id) }} {{ store.settings.currency }}
           </div>
         </div>
       </div>
@@ -238,6 +304,32 @@ function getItemResult(itemId) {
   justify-content: center;
   margin-bottom: 8px;
   margin-top: 20px;
+}
+.cell.excluded {
+  opacity: 0.6;
+}
+
+.avatar {
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.avatar:hover {
+  transform: scale(1.05);
+}
+
+.avatar.excluded .placeholder {
+  background: rgba(255, 0, 0, 0.2);
+  border-color: #ff4444;
+}
+
+.excluded-icon {
+  font-size: 28px;
+}
+
+.name.excluded,
+.remain.excluded {
+  opacity: 0.7;
 }
 
 /* 动画关键帧 */

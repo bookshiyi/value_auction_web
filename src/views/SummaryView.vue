@@ -188,7 +188,7 @@ h2 {
 
 .list {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 16px;
 }
 
@@ -480,8 +480,8 @@ h2 {
 .question-item {
   display: flex;
   align-items: flex-start;
-  padding: 20px;
-  margin-bottom: 16px;
+  padding: 12px;
+  margin-bottom: 10px;
   background: var(--color-background-soft);
   border: 1px solid var(--color-border);
   border-radius: 12px;
@@ -493,7 +493,7 @@ h2 {
   font-weight: 700;
   color: var(--color-primary);
   margin-right: 16px;
-  min-width: 40px;
+  min-width: 30px;
 }
 
 .question-text {
