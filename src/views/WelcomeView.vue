@@ -1,54 +1,37 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuctionStore } from '@/stores/auction'
+import { cycleTheme, themeIcon, themeTitle } from '@/composables/theme'
 import SettingsModal from '@/components/SettingsModal.vue'
 
 const router = useRouter()
 const store = useAuctionStore()
 const showSettings = ref(false)
 const isFullscreen = ref(false)
-const isDark = ref(false)
-const themeMode = ref('auto') // 'auto', 'light', 'dark'
+
+let fullscreenListener = null
 
 onMounted(() => {
-  store.init()
-
-  // 从 localStorage 读取保存的主题设置
-  const savedTheme = localStorage.getItem('theme-mode')
-  if (savedTheme) {
-    themeMode.value = savedTheme
-    applyTheme(savedTheme)
-  } else {
-    // 如果没有保存的设置，检测系统主题
-    themeMode.value = 'auto'
-    applySystemTheme()
+  isFullscreen.value = Boolean(document.fullscreenElement)
+  fullscreenListener = () => {
+    isFullscreen.value = Boolean(document.fullscreenElement)
   }
+  document.addEventListener('fullscreenchange', fullscreenListener)
+})
 
-  // 检测全屏状态
-  document.addEventListener('fullscreenchange', () => {
-    isFullscreen.value = !!document.fullscreenElement
-  })
-
-  // 监听系统主题变化
-  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
-    if (themeMode.value === 'auto') {
-      applySystemTheme()
-    }
-  })
+onBeforeUnmount(() => {
+  document.removeEventListener('fullscreenchange', fullscreenListener)
 })
 
 const canStart = computed(() => store.items.length > 0 && store.participants.length > 0)
 
-// 从竞拍者列表中获取所有用户名并用 ｜ 连接
 const auctioneerNames = computed(() => {
-  if (store.participants.length === 0) {
-    return '暂无竞拍者，请在设置中添加'
-  }
-  return store.participants
-    .filter((p) => p.name && p.name.trim()) // 过滤掉空名字
-    .map((p) => p.name.trim())
-    .join(' ｜ ')
+  if (!store.participants.length) return '暂无竞拍者，请在设置中添加'
+  const names = store.participants
+    .filter((participant) => participant.name && participant.name.trim())
+    .map((participant) => participant.name.trim())
+  return names.length ? names.join(' ｜ ') : '暂无有效姓名，请在设置中填写'
 })
 
 function toggleFullscreen() {
@@ -59,47 +42,8 @@ function toggleFullscreen() {
   }
 }
 
-function applySystemTheme() {
-  const isSystemDark = window.matchMedia('(prefers-color-scheme: dark)').matches
-  isDark.value = isSystemDark
-
-  // 移除手动主题类，让系统主题生效
-  document.body.classList.remove('light', 'dark')
-}
-
-function applyTheme(mode) {
-  themeMode.value = mode
-  localStorage.setItem('theme-mode', mode)
-
-  // 移除所有主题类
-  document.body.classList.remove('light', 'dark')
-
-  if (mode === 'auto') {
-    applySystemTheme()
-  } else if (mode === 'dark') {
-    isDark.value = true
-    document.body.classList.add('dark')
-  } else {
-    isDark.value = false
-    document.body.classList.add('light')
-  }
-}
-
-function toggleTheme() {
-  if (themeMode.value === 'auto') {
-    applyTheme('dark')
-  } else if (themeMode.value === 'dark') {
-    applyTheme('light')
-  } else {
-    applyTheme('auto')
-  }
-}
-
 function handleStart() {
-  if (!canStart.value) {
-    showSettings.value = true
-    return
-  }
+  if (!canStart.value) return
   store.startAuction()
   router.push('/items')
 }
@@ -110,35 +54,41 @@ function handleStart() {
     <div class="title">价值观拍卖会</div>
 
     <button
-      class="btn btn-secondary btn-icon"
-      @click="toggleTheme"
-      :title="
-        themeMode === 'auto'
-          ? '自动模式'
-          : themeMode === 'dark'
-            ? '切换到浅色模式'
-            : '切换到深色模式'
-      "
+      class="btn btn-secondary btn-icon corner-btn corner-tl"
+      :aria-label="themeTitle"
+      :title="themeTitle"
+      @click="cycleTheme"
     >
-      {{ themeMode === 'auto' ? '🔄' : themeMode === 'dark' ? '☀️' : '🌙' }}
+      {{ themeIcon }}
     </button>
     <button
-      class="btn btn-secondary btn-icon"
-      @click="toggleFullscreen"
+      class="btn btn-secondary btn-icon corner-btn corner-tr"
+      aria-label="切换全屏"
+      :aria-pressed="isFullscreen"
       :title="isFullscreen ? '退出全屏' : '进入全屏'"
+      @click="toggleFullscreen"
     >
-      {{ isFullscreen ? '⛶' : '⛶' }}
+      ⛶
     </button>
-    <button class="btn btn-secondary btn-icon" aria-label="设置" @click="showSettings = true">
+    <button
+      class="btn btn-secondary btn-icon corner-btn corner-bl"
+      aria-label="设置"
+      @click="showSettings = true"
+    >
       ⚙️
     </button>
-    <button class="btn btn-primary btn-lg" :disabled="!canStart" @click="handleStart">开始</button>
+    <button
+      class="btn btn-primary btn-lg corner-btn corner-br"
+      :disabled="!canStart"
+      @click="handleStart"
+    >
+      开始
+    </button>
     <SettingsModal v-if="showSettings" @close="showSettings = false" />
   </div>
 
   <div class="now-playing">竞拍嘉宾</div>
   <div class="now-playing">{{ auctioneerNames }}</div>
-  <!-- <div class="now-playing">🎵 Lullaby - Enzalla ｜ 🕙 21:30开始</div> -->
 </template>
 
 <style scoped>
@@ -164,30 +114,5 @@ function handleStart() {
   font-weight: 800;
   color: var(--color-heading);
   text-align: center;
-}
-/* 按钮位置样式 */
-.btn-icon {
-  position: absolute;
-}
-
-.btn-icon:nth-child(2) {
-  left: 24px;
-  top: 24px;
-}
-
-.btn-icon:nth-child(3) {
-  right: 24px;
-  top: 24px;
-}
-
-.btn-icon:nth-child(4) {
-  left: 24px;
-  bottom: 24px;
-}
-
-.btn-lg {
-  position: absolute;
-  right: 24px;
-  bottom: 24px;
 }
 </style>

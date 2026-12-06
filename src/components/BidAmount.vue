@@ -1,5 +1,6 @@
 <script setup>
-const props = defineProps({
+// 竞拍台上方的纯数字气泡（与旧版一致，不显示货币单位）。
+defineProps({
   amount: {
     type: Number,
     default: 0,

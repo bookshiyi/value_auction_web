@@ -1,186 +1,173 @@
 <script setup>
-import { onMounted, computed, ref } from 'vue'
-
-// import { onMounted, computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuctionStore } from '@/stores/auction'
+import { formatMoney } from '@/utils/money'
+import { createRoundGuard } from '@/utils/roundGuard'
 import BidBar from '@/components/BidBar.vue'
 import BidAmount from '@/components/BidAmount.vue'
 
 const router = useRouter()
 const store = useAuctionStore()
 
-// 添加一个本地的响应式状态来跟踪当前轮次不参与的用户
+// 排除仅表示「本轮暂停加价」；已出价仍参与结算（保持重构前语义，见 README）。
 const excludedUsers = ref(new Set())
 
 onMounted(() => {
-  store.init()
-  if (!store.currentItem) {
-    router.replace('/')
+  const item = store.currentItem
+  if (!item) {
+    router.replace('/items')
+    return
   }
+  // 已结算的拍品（例如从汇总页后退回来）直接回到汇总页。
+  if (store.itemResult(item.id)) router.replace('/summary')
 })
 
-const participants = computed(() => store.participants)
+const participants = computed(() =>
+  store.participants.map((participant) => {
+    const excluded = excludedUsers.value.has(participant.id)
+    return {
+      id: participant.id,
+      name: participant.name,
+      initials: participant.name?.slice(-2) || '👤',
+      bid: Number(store.flow.currentBids[participant.id]) || 0,
+      balance: store.settledBalance(participant.id),
+      excluded,
+      disabled: excluded || store.availableBudget(participant.id) <= 0,
+    }
+  }),
+)
 
-// 计算当前最高出价，用于高度条比例计算
-const maxBid = computed(() => {
-  const bids = Object.values(store.flow.currentBids || {})
-  return bids.length > 0 ? Math.max(...bids) : 0
-})
+const maxBid = computed(() => Math.max(0, ...Object.values(store.flow.currentBids)))
 
-// 计算起拍价
-const startPrice = computed(() => store.currentItem?.startPrice || 0)
+const startPrice = computed(() => Number(store.currentItem?.startPrice) || 0)
 
-// 切换参与状态
+function describeResult(result) {
+  if (!result) return '未开始'
+  if (result.status === 'unsold') return '流拍'
+  const winner = store.participantsById[result.winnerId]
+  return `${winner?.name || '未知用户'} ${formatMoney(result.amount, store.settings.currency)}`
+}
+
+const progress = computed(() =>
+  store.items.map((item, index) => {
+    const current = index === store.flow.currentItemIndex
+    const completed = index < store.flow.currentItemIndex
+    const result = store.itemResult(item.id)
+    return {
+      id: item.id,
+      name: item.name,
+      current,
+      completed,
+      label: completed ? describeResult(result) : '',
+    }
+  }),
+)
+
+// 按住 Enter 会触发键盘自动重复，浏览器会对每次重复派发 click；只放行首次 keydown。
+function guardEnterRepeat(event) {
+  if (event.repeat) event.preventDefault()
+}
+
 function toggleParticipation(participantId) {
-  if (excludedUsers.value.has(participantId)) {
-    excludedUsers.value.delete(participantId)
-  } else {
-    excludedUsers.value.add(participantId)
-  }
+  const next = new Set(excludedUsers.value)
+  if (next.has(participantId)) next.delete(participantId)
+  else next.add(participantId)
+  excludedUsers.value = next
 }
 
-// 检查用户是否被排除
-function isExcluded(participantId) {
-  return excludedUsers.value.has(participantId)
+function increaseBid(participantId) {
+  const participant = participants.value.find((entry) => entry.id === participantId)
+  if (!participant || participant.disabled) return
+  store.increaseBid(participantId)
 }
 
-// 修改 inc 方法，被排除的用户不能加价
-function inc(pid) {
-  if (isExcluded(pid)) return
-  store.increaseBid(pid)
-}
+// 结算与推进由 store 原子完成；guard 防止连点/双击把下一件误判为流拍。
+const roundGuard = createRoundGuard()
 
-function endRound() {
-  const res = store.finalizeCurrentItem()
-  const next = store.nextItemOrSummary()
-  excludedUsers.value.clear()
-  if (next === 'next-item') {
-    router.push('/auction')
-  } else {
-    router.push('/summary')
+async function endRound(event) {
+  // 系统级双击的第二次 click（detail > 1）直接忽略。
+  if (event?.detail > 1 || !roundGuard.tryEnter()) return
+  try {
+    const { status, hasNext } = store.finishRound()
+    excludedUsers.value = new Set()
+    if (status === 'no-item') {
+      await router.replace({ name: 'items' })
+      return
+    }
+    if (status === 'already-settled') {
+      await router.replace({ name: 'summary' })
+      return
+    }
+    await router.push(hasNext ? { name: 'auction' } : { name: 'summary' })
+  } finally {
+    roundGuard.release()
   }
 }
 
 function goHome() {
   router.push('/')
 }
-function getItemResult(itemId) {
-  const soldRecord = store.results.soldRecords.find((r) => r.itemId === itemId)
-  if (soldRecord) {
-    // 找到获胜者的信息
-    const winner = store.participants.find((p) => p.id === soldRecord.winnerId)
-    const winnerName = winner ? winner.name : '未知用户'
-    return `${winnerName} ${soldRecord.amount}${store.settings.currency} `
-  } else if (store.results.unsoldItemIds.includes(itemId)) {
-    return '流拍'
-  } else {
-    return '未开始'
-  }
-}
-
-// 计算每个人的实际剩余余额（不包括当前出价）
-const getActualBalance = (participantId) => {
-  const p = store.participants.find((x) => x.id === participantId)
-  if (!p) return 0
-  const total = Number(store.settings.budget) || 0
-  return Math.max(0, total - (p.spent || 0))
-}
 </script>
 
 <template>
-  <div class="stage" v-if="store.currentItem">
+  <div v-if="store.currentItem" class="stage">
     <!-- 拍品名称区域 - 在上方居中 -->
     <div class="item-name-section">
       <div class="item-name">{{ store.currentItem.name }}</div>
       <div class="start-price">
-        起拍：{{ store.currentItem.startPrice }} {{ store.settings.currency }}
+        起拍：{{ formatMoney(store.currentItem.startPrice, store.settings.currency) }}
       </div>
     </div>
 
     <!-- 竞拍者信息区域 - 与进度条底端对齐 -->
     <div class="auction-section">
       <div class="grid">
-        <!-- <div class="cell" v-for="p in participants" :key="p.id">
-          <div class="bar-wrap">
-            <BidAmount :amount="store.flow.currentBids[p.id] || 0" />
-            <BidBar
-              :current-bid="store.flow.currentBids[p.id] || 0"
-              :max-bid="maxBid"
-              :start-price="startPrice"
-            />
-          </div>
-          <button
-            class="btn btn-primary btn-sm custom-bid-button"
-            @click="inc(p.id)"
-            :disabled="store.remainingBudget(p.id) <= 0"
-          >
-            +{{ store.settings.increment }} {{ store.settings.currency }}
-          </button>
-          <div class="avatar">
-            <div class="placeholder">{{ p.name?.slice(-2) || '👤' }}</div>
-          </div>
-          <div class="name">{{ p.name }}</div>
-          <div class="remain">余额 {{ getActualBalance(p.id) }} {{ store.settings.currency }}</div>
-        </div> -->
         <div
+          v-for="participant in participants"
+          :key="participant.id"
           class="cell"
-          v-for="p in participants"
-          :key="p.id"
-          :class="{ excluded: isExcluded(p.id) }"
+          :class="{ excluded: participant.excluded }"
         >
-          <div class="bar-wrap">
-            <BidAmount :amount="store.flow.currentBids[p.id] || 0" />
-            <BidBar
-              :current-bid="store.flow.currentBids[p.id] || 0"
-              :max-bid="maxBid"
-              :start-price="startPrice"
-            />
-          </div>
+          <BidAmount :amount="participant.bid" />
+          <BidBar :current-bid="participant.bid" :max-bid="maxBid" :start-price="startPrice" />
           <button
             class="btn btn-primary btn-sm custom-bid-button"
-            @click="inc(p.id)"
-            :disabled="store.remainingBudget(p.id) <= 0 || isExcluded(p.id)"
+            :aria-label="`为 ${participant.name} 加价`"
+            :disabled="participant.disabled"
+            @click="increaseBid(participant.id)"
           >
-            +{{ store.settings.increment }} {{ store.settings.currency }}
+            +{{ formatMoney(store.settings.increment, store.settings.currency) }}
           </button>
-          <div
+          <button
+            type="button"
             class="avatar"
-            @click="toggleParticipation(p.id)"
-            :class="{ excluded: isExcluded(p.id) }"
+            :class="{ excluded: participant.excluded }"
+            :aria-pressed="participant.excluded"
+            :aria-label="`${participant.name || '竞拍者'} 本轮暂停加价`"
+            @click="toggleParticipation(participant.id)"
           >
-            <div class="placeholder">
-              <span v-if="!isExcluded(p.id)">{{ p.name?.slice(-2) || '👤' }}</span>
+            <span class="placeholder">
+              <span v-if="!participant.excluded">{{ participant.initials }}</span>
               <span v-else class="excluded-icon">🚫</span>
-            </div>
+            </span>
+          </button>
+          <div class="name" :class="{ excluded: participant.excluded }">
+            {{ participant.name }}
           </div>
-          <div class="name" :class="{ excluded: isExcluded(p.id) }">{{ p.name }}</div>
-          <div class="remain" :class="{ excluded: isExcluded(p.id) }">
-            余额 {{ getActualBalance(p.id) }} {{ store.settings.currency }}
+          <div class="remain" :class="{ excluded: participant.excluded }">
+            余额 {{ formatMoney(participant.balance, store.settings.currency) }}
           </div>
         </div>
       </div>
 
       <!-- 拍品进度条 -->
       <div class="items-progress">
-        <div
-          v-for="(item, index) in store.items"
-          :key="item.id"
-          class="progress-item"
-          :class="{
-            current: index === store.flow.currentItemIndex,
-            completed: index < store.flow.currentItemIndex,
-            unsold: store.results.unsoldItemIds.includes(item.id),
-          }"
-        >
+        <div v-for="item in progress" :key="item.id" class="progress-item">
           <div class="progress-item-name">{{ item.name }}</div>
           <div class="item-status">
-            <span v-if="index < store.flow.currentItemIndex">
-              {{ getItemResult(item.id) }}
-            </span>
-            <span v-else-if="index === store.flow.currentItemIndex" class="current-text">
-              拍卖中
-            </span>
+            <span v-if="item.completed">{{ item.label }}</span>
+            <span v-else-if="item.current" class="current-text"> 拍卖中 </span>
             <span v-else class="pending-text"> 未开始 </span>
           </div>
         </div>
@@ -190,18 +177,15 @@ const getActualBalance = (participantId) => {
     <!-- 底部按钮 -->
     <div class="bottom-buttons">
       <button class="btn btn-info btn-lg" @click="goHome">返回主页</button>
-      <button class="btn btn-success btn-lg" @click="endRound">结束本轮</button>
+      <button class="btn btn-success btn-lg" @click="endRound" @keydown.enter="guardEnterRepeat">
+        结束本轮
+      </button>
     </div>
   </div>
 </template>
 
 <style scoped>
 .stage {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
   padding-bottom: 120px; /* 增加底部padding，确保按钮不被遮挡 */
 }
 
@@ -276,6 +260,7 @@ const getActualBalance = (participantId) => {
 }
 
 .cell {
+  position: relative; /* BidAmount 的定位上下文 */
   display: grid;
   grid-template-rows: auto auto auto auto auto;
   gap: 12px;
@@ -295,21 +280,24 @@ const getActualBalance = (participantId) => {
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
 }
 
-.bar-wrap {
-  /* position: relative; */
-  width: 40px;
-  height: 180px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  margin-bottom: 8px;
+/* BidBar 根节点即 .bar-wrap，这里只补充原来的外边距 */
+.cell > .bar-wrap {
   margin-top: 20px;
+  margin-bottom: 8px;
 }
+
 .cell.excluded {
   opacity: 0.6;
 }
 
 .avatar {
+  width: 72px;
+  height: 72px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -321,6 +309,19 @@ const getActualBalance = (participantId) => {
 .avatar.excluded .placeholder {
   background: rgba(255, 0, 0, 0.2);
   border-color: #ff4444;
+}
+
+.avatar .placeholder {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--color-background-mute);
+  border: 2px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  color: var(--color-text);
 }
 
 .excluded-icon {
@@ -371,32 +372,6 @@ const getActualBalance = (participantId) => {
   }
 }
 
-.avatar {
-  width: 72px;
-  height: 72px;
-}
-
-.avatar img {
-  width: 72px;
-  height: 72px;
-  object-fit: cover;
-  border-radius: 50%;
-  border: 2px solid var(--color-border);
-}
-
-.avatar .placeholder {
-  width: 72px;
-  height: 72px;
-  border-radius: 50%;
-  background: var(--color-background-mute);
-  border: 2px solid var(--color-border);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 28px;
-  color: var(--color-text);
-}
-
 .name {
   font-size: 20px;
   font-weight: 600;
@@ -408,11 +383,9 @@ const getActualBalance = (participantId) => {
   color: var(--color-text);
 }
 
-/* 按钮样式已移至全局按钮样式文件 */
-
-/* 自定义出价按钮样式 */
-.custom-bid-button {
-  font-size: 24px !important;
+/* 自定义出价按钮样式（提高特异性替代 !important） */
+.stage .custom-bid-button {
+  font-size: 24px;
 }
 
 /* 拍品进度条 */
@@ -457,15 +430,4 @@ const getActualBalance = (participantId) => {
 .pending-text {
   color: var(--color-text); /* Gray for pending items */
 }
-
-/* 底部按钮 */
-.bottom-buttons {
-  display: flex;
-  justify-content: space-between;
-  padding: 24px;
-  background: var(--color-background);
-  border-top: 1px solid var(--color-border);
-}
-
-/* 按钮样式已移至全局按钮样式文件 */
 </style>

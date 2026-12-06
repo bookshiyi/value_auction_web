@@ -16,12 +16,11 @@
   --vt-c-divider-dark-2: rgba(84, 84, 84, 0.48);
 
   --vt-c-text-light-1: var(--vt-c-indigo);
-  --vt-c-text-light-2: rgba(60, 60, 60, 0.66);
   --vt-c-text-dark-1: var(--vt-c-white);
   --vt-c-text-dark-2: rgba(235, 235, 235, 0.64);
 }
 
-/* semantic color variables for this project */
+/* 语义色：默认浅色 */
 :root {
   --color-background: var(--vt-c-white);
   --color-background-soft: var(--vt-c-white-soft);
@@ -33,12 +32,24 @@
   --color-heading: var(--vt-c-text-light-1);
   --color-text: var(--vt-c-text-light-1);
   --color-primary: #42b883;
-  --color-primary-hover: #369870;
-
-  --section-gap: 160px;
 }
 
-/* Manual dark theme - 优先级最高 */
+/* 跟随系统的暗色：只作用于 :root，手动主题类在 body 上，特异性更高 */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-background: var(--vt-c-black);
+    --color-background-soft: var(--vt-c-black-soft);
+    --color-background-mute: var(--vt-c-black-mute);
+
+    --color-border: var(--vt-c-divider-dark-2);
+    --color-border-hover: var(--vt-c-divider-dark-1);
+
+    --color-heading: var(--vt-c-text-dark-1);
+    --color-text: var(--vt-c-text-dark-2);
+  }
+}
+
+/* 手动深色主题 */
 body.dark {
   --color-background: var(--vt-c-black);
   --color-background-soft: var(--vt-c-black-soft);
@@ -49,11 +60,9 @@ body.dark {
 
   --color-heading: var(--vt-c-text-dark-1);
   --color-text: var(--vt-c-text-dark-2);
-  --color-primary: #42b883;
-  --color-primary-hover: #369870;
 }
 
-/* Manual light theme - 优先级最高 */
+/* 手动浅色主题（系统为深色时也要生效） */
 body.light {
   --color-background: var(--vt-c-white);
   --color-background-soft: var(--vt-c-white-soft);
@@ -64,25 +73,6 @@ body.light {
 
   --color-heading: var(--vt-c-text-light-1);
   --color-text: var(--vt-c-text-light-1);
-  --color-primary: #42b883;
-  --color-primary-hover: #369870;
-}
-
-/* Auto dark theme based on system preference - 优先级最低 */
-@media (prefers-color-scheme: dark) {
-  :root:not(.light):not(.dark) {
-    --color-background: var(--vt-c-black);
-    --color-background-soft: var(--vt-c-black-soft);
-    --color-background-mute: var(--vt-c-black-mute);
-
-    --color-border: var(--vt-c-divider-dark-2);
-    --color-border-hover: var(--vt-c-divider-dark-1);
-
-    --color-heading: var(--vt-c-text-dark-1);
-    --color-text: var(--vt-c-text-dark-2);
-    --color-primary: #42b883;
-    --color-primary-hover: #369870;
-  }
 }
 
 *,
