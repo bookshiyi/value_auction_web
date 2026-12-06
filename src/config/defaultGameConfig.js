@@ -8,12 +8,12 @@ export const defaultGameConfig = {
     { id: 'item_5', name: '坚持', startPrice: 180 },
   ],
 
-  // 默认竞拍者
+  // 默认竞拍者（spent 为每场累计花费，开局时清零）
   participants: [
-    { id: 'user_1', name: '张三', budget: 0, spent: 0, wonItemIds: [] },
-    { id: 'user_2', name: '李四', budget: 0, spent: 0, wonItemIds: [] },
-    { id: 'user_3', name: '王五', budget: 0, spent: 0, wonItemIds: [] },
-    { id: 'user_4', name: '赵六', budget: 0, spent: 0, wonItemIds: [] },
+    { id: 'user_1', name: '张三', spent: 0 },
+    { id: 'user_2', name: '李四', spent: 0 },
+    { id: 'user_3', name: '王五', spent: 0 },
+    { id: 'user_4', name: '赵六', spent: 0 },
   ],
 
   // 默认游戏设置
@@ -21,6 +21,5 @@ export const defaultGameConfig = {
     increment: 10, // 单次加价幅度
     budget: 1000, // 每人可用额度
     currency: '🪙', // 货币单位
-    showPageSpacing: false, // 是否显示页面上下空白栏
   },
 }
