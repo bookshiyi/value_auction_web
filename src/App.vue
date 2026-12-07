@@ -1,9 +1,23 @@
 <script setup>
-import { RouterView } from 'vue-router'
+import { ref, watch } from 'vue'
+import { RouterView, useRoute } from 'vue-router'
+import { useAuctionStore } from '@/stores/auction'
+
+const route = useRoute()
+const store = useAuctionStore()
+const container = ref(null)
+
+function scrollToTop() {
+  container.value?.scrollTo({ top: 0 })
+}
+
+// 换页或推进到下一件拍品时回到顶部，避免上一页/上一轮的滚动位置残留。
+watch(() => route.fullPath, scrollToTop)
+watch(() => store.flow.currentItemIndex, scrollToTop)
 </script>
 
 <template>
-  <div class="app-container">
+  <div ref="container" class="app-container">
     <div class="page-spacing top"></div>
     <div class="content">
       <RouterView />
@@ -18,7 +32,9 @@ import { RouterView } from 'vue-router'
   height: 100vh;
   display: flex;
   flex-direction: column; /* 垂直排列 */
-  overflow: hidden; /* 防止整体滚动 */
+  overflow-x: hidden;
+  overflow-y: auto; /* 内容高于视口时允许滚动，保证底部按钮可达 */
+  overscroll-behavior: contain;
 }
 
 .page-spacing {
